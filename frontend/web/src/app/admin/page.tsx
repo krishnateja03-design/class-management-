@@ -1,31 +1,8 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { revalidatePath } from "next/cache";
 import { Building2, ArrowLeft } from "lucide-react";
-import { reviewMembershipSchema } from "@campusconnect/shared";
 import { createClient } from "@/lib/supabase/server";
-
-async function reviewMembershipAction(formData: FormData) {
-  "use server";
-  const supabase = await createClient();
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
-  if (!user) redirect("/login");
-
-  const parsed = reviewMembershipSchema.safeParse({
-    membershipId: formData.get("membershipId"),
-    decision: formData.get("decision"),
-  });
-  if (!parsed.success) return;
-
-  await supabase
-    .from("university_memberships")
-    .update({ status: parsed.data.decision })
-    .eq("id", parsed.data.membershipId);
-
-  revalidatePath("/admin");
-}
+import { reviewMembershipAction } from "@/server/actions/membership";
 
 export default async function UniversityAdminPage() {
   const supabase = await createClient();
@@ -61,13 +38,21 @@ export default async function UniversityAdminPage() {
             <Building2 className="h-5 w-5 text-blue-700" aria-hidden="true" />
             <span>University Admin Console</span>
           </div>
-          <Link
-            href="/dashboard"
-            className="inline-flex items-center gap-1.5 text-sm font-medium text-slate-600 hover:text-slate-900"
-          >
-            <ArrowLeft className="h-4 w-4" aria-hidden="true" />
-            Back to Dashboard
-          </Link>
+          <div className="flex items-center gap-4">
+            <Link
+              href="/admin/academic"
+              className="rounded-lg bg-blue-700 px-3 py-1.5 text-xs font-semibold text-white hover:bg-blue-800"
+            >
+              Manage Academics
+            </Link>
+            <Link
+              href="/dashboard"
+              className="inline-flex items-center gap-1.5 text-sm font-medium text-slate-600 hover:text-slate-900"
+            >
+              <ArrowLeft className="h-4 w-4" aria-hidden="true" />
+              Back to Dashboard
+            </Link>
+          </div>
         </div>
       </header>
 

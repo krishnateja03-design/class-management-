@@ -19,6 +19,9 @@ export async function applyUniversity(
     .insert({
       name: parsed.data.name,
       slug: parsed.data.slug,
+      country: parsed.data.country,
+      state: parsed.data.state,
+      city: parsed.data.city,
       status: "pending",
       require_join_approval: parsed.data.requireJoinApproval,
       enrollment_mode: parsed.data.enrollmentMode,

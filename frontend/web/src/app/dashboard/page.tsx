@@ -2,11 +2,10 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { GraduationCap, Building2, Shield, LogOut } from "lucide-react";
 import { createClient } from "@/lib/supabase/server";
-import {
-  applyUniversityAction,
-  joinUniversityAction,
-  signOutAction,
-} from "./actions";
+import { signOutAction } from "@/server/actions/auth";
+import { applyUniversityAction } from "@/server/actions/university";
+import { joinUniversityAction } from "@/server/actions/membership";
+import { UniversitySearchJoin } from "@/components/UniversitySearchJoin";
 
 export default async function DashboardPage() {
   const supabase = await createClient();
@@ -31,7 +30,7 @@ export default async function DashboardPage() {
 
   const { data: activeUniversities } = await supabase
     .from("universities")
-    .select("id, name, slug, require_join_approval")
+    .select("id, name, slug, city, state, country, require_join_approval")
     .eq("status", "active")
     .order("name");
 
@@ -134,48 +133,15 @@ export default async function DashboardPage() {
           <section className="rounded-xl border border-slate-200 bg-white p-6">
             <h2 className="text-lg font-semibold text-slate-900">Join an Active University</h2>
             <p className="mt-1 text-sm text-slate-600">
-              Request to join as a student or teacher.
+              Search by university name or location and request to join.
             </p>
-            <form action={async (fd) => { "use server"; await joinUniversityAction(fd); }} className="mt-4 space-y-4">
-              <div>
-                <label htmlFor="universityId" className="block text-sm font-medium text-slate-700">
-                  University
-                </label>
-                <select
-                  id="universityId"
-                  name="universityId"
-                  required
-                  className="mt-1 block w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
-                >
-                  <option value="">Select a university...</option>
-                  {activeUniversities?.map((u) => (
-                    <option key={u.id} value={u.id}>
-                      {u.name} ({u.require_join_approval ? "Approval required" : "Instant join"})
-                    </option>
-                  ))}
-                </select>
-              </div>
-              <div>
-                <label htmlFor="role" className="block text-sm font-medium text-slate-700">
-                  Role
-                </label>
-                <select
-                  id="role"
-                  name="role"
-                  required
-                  className="mt-1 block w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
-                >
-                  <option value="student">Student</option>
-                  <option value="teacher">Teacher</option>
-                </select>
-              </div>
-              <button
-                type="submit"
-                className="rounded-lg bg-blue-700 px-4 py-2 text-sm font-semibold text-white hover:bg-blue-800"
-              >
-                Submit join request
-              </button>
-            </form>
+            <UniversitySearchJoin
+              universities={activeUniversities ?? []}
+              action={async (fd) => {
+                "use server";
+                await joinUniversityAction(fd);
+              }}
+            />
           </section>
 
           <section className="rounded-xl border border-slate-200 bg-white p-6">
@@ -209,6 +175,44 @@ export default async function DashboardPage() {
                   placeholder="northbridge-uni"
                   className="mt-1 block w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
                 />
+              </div>
+              <div className="grid grid-cols-3 gap-2">
+                <div>
+                  <label htmlFor="city" className="block text-xs font-medium text-slate-700">
+                    City
+                  </label>
+                  <input
+                    id="city"
+                    name="city"
+                    type="text"
+                    placeholder="Boston"
+                    className="mt-1 block w-full rounded-lg border border-slate-300 px-2.5 py-1.5 text-sm"
+                  />
+                </div>
+                <div>
+                  <label htmlFor="state" className="block text-xs font-medium text-slate-700">
+                    State
+                  </label>
+                  <input
+                    id="state"
+                    name="state"
+                    type="text"
+                    placeholder="MA"
+                    className="mt-1 block w-full rounded-lg border border-slate-300 px-2.5 py-1.5 text-sm"
+                  />
+                </div>
+                <div>
+                  <label htmlFor="country" className="block text-xs font-medium text-slate-700">
+                    Country
+                  </label>
+                  <input
+                    id="country"
+                    name="country"
+                    type="text"
+                    placeholder="USA"
+                    className="mt-1 block w-full rounded-lg border border-slate-300 px-2.5 py-1.5 text-sm"
+                  />
+                </div>
               </div>
               <div className="flex items-center gap-2">
                 <input

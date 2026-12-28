@@ -18,6 +18,9 @@ export async function applyUniversityAction(formData: FormData) {
   const result = await applyUniversity(supabase, user.id, {
     name: formData.get("name"),
     slug: formData.get("slug"),
+    country: formData.get("country") || "",
+    state: formData.get("state") || "",
+    city: formData.get("city") || "",
     requireJoinApproval: formData.get("requireJoinApproval") === "on",
     enrollmentMode: formData.get("enrollmentMode") || "approval_required",
   });
