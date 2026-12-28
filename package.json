@@ -1,0 +1,23 @@
+{
+  "name": "campusconnect",
+  "version": "0.1.0",
+  "private": true,
+  "workspaces": [
+    "frontend/*",
+    "backend",
+    "packages/*"
+  ],
+  "scripts": {
+    "dev:web": "npm run dev --workspace=@campusconnect/web",
+    "build:web": "npm run build --workspace=@campusconnect/web",
+    "lint": "npm run lint --workspaces --if-present",
+    "typecheck": "npm run typecheck --workspaces --if-present",
+    "test": "vitest run",
+    "test:watch": "vitest"
+  },
+  "devDependencies": {
+    "supabase": "^3.7.0",
+    "typescript": "^5.8.2",
+    "vitest": "^3.1.1"
+  }
+}
